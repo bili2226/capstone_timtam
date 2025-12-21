@@ -3,7 +3,7 @@
 @section('content')
     <div class="bg-white rounded-lg shadow-sm border border-gray-100 mb-8">
         <!-- Header & Controls -->
-        <div class="p-6 border-b border-gray-100">
+        <div class="p-4 sm:p-6 border-b border-gray-100">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div>
                     <h1 class="text-xl font-bold text-[#0A1F44]">Data Sparepart</h1>
@@ -65,6 +65,7 @@
                         <th scope="col" class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Stok</th>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Lokasi</th>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Harga</th>
+                        <th scope="col" class="px-6 py-3 text-center text-xs font-bold uppercase tracking-wider">QR</th>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Status</th>
                         <th scope="col" class="px-6 py-3 text-right text-xs font-bold uppercase tracking-wider">Aksi</th>
                     </tr>
@@ -80,6 +81,19 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $item->location }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">Rp {{ number_format($item->price, 0, ',', '.') }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            @if($item->qr_image)
+                                <button onclick='showQrModal("{{ asset("storage/" . $item->qr_image) }}", "{{ $item->part_number }} - {{ $item->name }}")' class="text-gray-600 hover:text-black transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4h2v-4zM5 8h2v1H5V8zm140 1h2v4h-2V9zm-4-1h2v1h-2V8zm-1 2h2v4h-2v-4zM5 14h2v4H5v-4zm2 2h2v2H7v-2z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h18v18H3V3z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 8h3v3H8V8zm0 5h3v3H8v-3zm5-5h3v3h-3V8zm0 5h3v3h-3v-3z" />
+                                    </svg>
+                                </button>
+                            @else
+                                <span class="text-gray-300">-</span>
+                            @endif
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             @if($item->stock < $item->min_stock)
                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
@@ -95,18 +109,25 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            @auth
-                                @if(auth()->user()->role === 'admin')
-                                <button onclick='openEditModal(@json($item))' class="text-indigo-600 hover:text-indigo-900 flex items-center justify-end w-full">
+                            <div class="flex items-center justify-end gap-3">
+                                <a href="{{ route('spareparts.show', $item->id) }}" class="text-blue-600 hover:text-blue-900 flex items-center">
                                     <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                     </svg>
-                                    Edit
-                                </button>
-                                @else
-                                <button disabled class="text-gray-400 cursor-not-allowed flex items-center justify-end w-full">Edit</button>
-                                @endif
-                            @endauth
+                                    Detail
+                                </a>
+                                @auth
+                                    @if(auth()->user()->role === 'admin')
+                                    <button onclick='openEditModal(@json($item))' class="text-indigo-600 hover:text-indigo-900 flex items-center">
+                                        <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                        Edit
+                                    </button>
+                                    @endif
+                                @endauth
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -124,7 +145,7 @@
     <!-- Modal Edit Sparepart -->
     <div id="editSparepartModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div class="bg-white rounded-lg w-full max-w-2xl p-0 overflow-hidden">
-            <div class="bg-[#0A1F44] px-6 py-4 flex justify-between items-center">
+            <div class="bg-[#0A1F44] px-4 py-4 sm:px-6 flex justify-between items-center">
                 <h3 class="text-lg font-bold text-white">Edit Sparepart</h3>
                 <button onclick="document.getElementById('editSparepartModal').classList.add('hidden')" class="text-white hover:text-gray-300">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -133,10 +154,10 @@
                 </button>
             </div>
             
-            <form id="editSparepartForm" method="POST" class="p-6">
+            <form id="editSparepartForm" method="POST" class="p-4 sm:p-6" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
-                <div class="grid grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Left Column -->
                     <div class="space-y-4">
                         <div>
@@ -207,6 +228,13 @@
                     <input type="text" id="edit-supplier" name="supplier" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500 focus:outline-none" required>
                 </div>
 
+                <!-- QR Code Upload -->
+                <div class="mt-4">
+                    <label class="block text-gray-700 text-sm mb-2">Upload QR Code (Opsional)</label>
+                    <input type="file" id="edit-qr_image" name="qr_image" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500 focus:outline-none text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" accept="image/*">
+                    <p class="text-xs text-gray-500 mt-1">Format: JPG, PNG, GIF. Max: 2MB.</p>
+                </div>
+
                 <div class="flex gap-4 mt-8">
                     <button type="button" onclick="document.getElementById('editSparepartModal').classList.add('hidden')" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-50 font-medium">
                         Batal
@@ -219,7 +247,46 @@
         </div>
     </div>
 
+
+
+    <!-- QR Code View Modal -->
+    <div id="qrModal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 transition-opacity" onclick="closeQrModal()">
+        <div class="bg-white p-4 rounded-lg shadow-2xl max-w-sm w-full mx-4 text-center transform transition-transform scale-95" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-800" id="qrModalTitle">QR Code</h3>
+                <button onclick="closeQrModal()" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="bg-gray-100 p-4 rounded flex items-center justify-center">
+                <img id="qrModalImage" src="" alt="QR Code" class="max-w-full h-auto rounded shadow-sm">
+            </div>
+            <p class="text-sm text-gray-500 mt-4">Klik di luar kotak untuk menutup</p>
+        </div>
+    </div>
+
     <script>
+        // QR Code Modal Logic
+        function showQrModal(imageUrl, title) {
+            const modal = document.getElementById('qrModal');
+            const img = document.getElementById('qrModalImage');
+            const titleEl = document.getElementById('qrModalTitle');
+            
+            img.src = imageUrl;
+            titleEl.textContent = title;
+            modal.classList.remove('hidden');
+            
+            // Add a slight animation class if needed, or simple display toggle
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.add('hidden');
+            document.getElementById('qrModalImage').src = '';
+        }
+
         // Logic for handling "Add New" option in dropdowns
         function checkCustomOption(selectElement, fieldName) {
             const inputElement = document.getElementById(fieldName + '-input');

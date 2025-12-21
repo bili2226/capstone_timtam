@@ -3,7 +3,7 @@
 @section('content')
 <div class="space-y-6">
     <!-- Header -->
-    <div class="bg-white rounded-lg shadow-sm p-6 border border-indigo-100">
+    <div class="bg-white rounded-lg shadow-sm p-4 sm:p-6 border border-indigo-100">
         <div class="flex justify-between items-center">
             <div>
                 <h2 class="text-xl font-bold text-gray-900">Manajemen Pengguna</h2>
@@ -21,7 +21,7 @@
     <!-- User List -->
     <div class="bg-white rounded-lg shadow-sm border border-indigo-100 divide-y divide-gray-100">
         @foreach($users as $user)
-        <div class="p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-gray-50 transition-colors gap-4">
             <div class="flex items-center gap-4">
                 <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
                     {{ strtoupper(substr($user->name, 0, 1)) }}
@@ -61,7 +61,7 @@
 
 <!-- Add User Modal -->
 <div id="addUserModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-    <div class="bg-white rounded-lg w-full max-w-md p-6">
+    <div class="bg-white rounded-lg w-full max-w-md p-4 sm:p-6">
         <div class="flex justify-between items-center mb-6">
             <h3 class="text-lg font-bold text-blue-900 flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

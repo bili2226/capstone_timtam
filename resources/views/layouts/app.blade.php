@@ -13,11 +13,19 @@
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased">
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex h-screen overflow-hidden bg-gray-100">
+        <!-- Sidebar Overlay -->
+        <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 z-20 bg-black bg-opacity-50 transition-opacity opacity-0 pointer-events-none md:hidden" aria-hidden="true"></div>
+
         <!-- Sidebar -->
-        <aside class="w-64 bg-[#0A1F44] text-white flex flex-col flex-shrink-0">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-[#0A1F44] text-white flex flex-col flex-shrink-0 transition-transform duration-300 transform -translate-x-full md:relative md:translate-x-0 shadow-xl md:shadow-none">
             <!-- Logo Area -->
-            <div class="p-6 flex flex-col items-center border-b border-blue-900/50">
+            <div class="p-6 flex flex-col items-center border-b border-blue-900/50 relative">
+                <button onclick="toggleSidebar()" class="absolute top-4 right-4 md:hidden text-gray-400 hover:text-white">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
                 <div class="mb-4">
                     <img src="{{ asset('images/logo.png') }}" alt="Sinergi Logo" class="w-56 h-auto">
                 </div>
@@ -75,28 +83,37 @@
         <!-- Main Content -->
         <main class="flex-1 flex flex-col overflow-hidden bg-gray-100">
             <!-- Header -->
-            <header class="flex items-center justify-between px-8 py-5 bg-[#0A1F44] text-white shadow-sm">
-                <h1 class="text-2xl font-bold">Dashboard Inventaris</h1>
+            <header class="flex items-center justify-between px-4 sm:px-8 py-5 bg-[#0A1F44] text-white shadow-sm sticky top-0 z-10 md:static">
+                <div class="flex items-center">
+                    <button onclick="toggleSidebar()" class="mr-4 md:hidden text-gray-300 hover:text-white focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <h1 class="text-xl sm:text-2xl font-bold truncate">Dashboard Inventaris</h1>
+                </div>
+
                 @guest
-                <button onclick="toggleLoginModal()" class="inline-flex items-center px-4 py-2 bg-[#2D4A8C] hover:bg-[#385ba6] text-white text-sm font-medium rounded-md transition-colors shadow-sm ring-1 ring-white/10">
-                    <svg class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <button onclick="toggleLoginModal()" class="inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 bg-[#2D4A8C] hover:bg-[#385ba6] text-white text-xs sm:text-sm font-medium rounded-md transition-colors shadow-sm ring-1 ring-white/10 whitespace-nowrap">
+                    <svg class="mr-2 h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                    Login untuk Admin
+                    <span class="hidden sm:inline">Login untuk Admin</span>
+                    <span class="sm:hidden">Login</span>
                 </button>
                 @else
                 <div class="flex items-center space-x-4">
-                    <div class="flex flex-col text-right mr-2">
+                    <div class="flex flex-col text-right mr-2 hidden sm:block">
                         <span class="text-sm font-semibold">{{ Auth::user()->name }}</span>
                         <span class="text-xs text-blue-200 uppercase tracking-wider">{{ Auth::user()->username === 'admin' ? 'Administrator' : 'Admin' }}</span>
                     </div>
                      <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-[#2D4A8C] hover:bg-[#385ba6] text-white text-sm font-medium rounded-md transition-colors shadow-sm ring-1 ring-white/10">
+                        <button type="submit" class="inline-flex items-center px-3 py-2 bg-[#2D4A8C] hover:bg-[#385ba6] text-white text-sm font-medium rounded-md transition-colors shadow-sm ring-1 ring-white/10">
                             <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
                             </svg>
-                            Logout
+                            <span class="hidden sm:inline">Logout</span>
                         </button>
                     </form>
                 </div>
@@ -104,7 +121,7 @@
             </header>
 
             <!-- Scrollable Content -->
-            <div class="flex-1 overflow-y-auto p-8">
+            <div class="flex-1 overflow-y-auto p-4 sm:p-8">
                 @yield('content')
             </div>
         </main>
@@ -222,6 +239,21 @@
     @endif
 
     <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            if (sidebar.classList.contains('-translate-x-full')) {
+                // Open sidebar
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                // Close sidebar
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+            }
+        }
+
         function toggleLoginModal() {
             const modal = document.getElementById('loginModal');
             modal.classList.toggle('hidden');

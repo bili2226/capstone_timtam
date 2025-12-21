@@ -4,7 +4,7 @@
     <!-- Warning Banner -->
     <!-- Warning Banner -->
     @if($lowStockCount > 0)
-    <div class="bg-red-50 border-l-4 border-red-500 rounded-md p-6 mb-8 shadow-sm">
+    <div class="bg-red-50 border-l-4 border-red-500 rounded-md p-4 sm:p-6 mb-8 shadow-sm">
         <div class="flex items-start">
             <div class="flex-shrink-0">
                 <svg class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -92,7 +92,7 @@
     <!-- Bottom Section -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Recent Transactions -->
-        <div class="lg:col-span-2 bg-white rounded-lg shadow-sm p-6 border border-gray-100">
+        <div class="lg:col-span-2 bg-white rounded-lg shadow-sm p-4 sm:p-6 border border-gray-100">
             <h3 class="text-lg font-bold text-[#0A1F44] mb-1">Transaksi Terbaru</h3>
             <p class="text-sm text-gray-500 mb-6">5 transaksi terakhir</p>
 
@@ -136,7 +136,7 @@
         </div>
 
         <!-- System Info -->
-        <div class="bg-white rounded-lg shadow-sm p-6 border border-gray-100 h-fit">
+        <div class="bg-white rounded-lg shadow-sm p-4 sm:p-6 border border-gray-100 h-fit">
             <h3 class="text-lg font-bold text-[#0A1F44] mb-6">Informasi Sistem</h3>
             
             <div class="space-y-4">

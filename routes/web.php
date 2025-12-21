@@ -5,12 +5,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
 Route::get('/spareparts', [App\Http\Controllers\SparepartController::class, 'index'])->name('spareparts.index');
+Route::get('/spareparts/{sparepart}', [App\Http\Controllers\SparepartController::class, 'show'])->name('spareparts.show');
 
 Route::middleware(['auth'])->group(function () {
-    Route::resource('spareparts', App\Http\Controllers\SparepartController::class)->except(['index']);
-    Route::get('/transactions', [App\Http\Controllers\TransactionController::class, 'index'])->name('transactions.index');
+    Route::resource('spareparts', App\Http\Controllers\SparepartController::class)->except(['index', 'show']);
     Route::post('/transactions', [App\Http\Controllers\TransactionController::class, 'store'])->name('transactions.store');
 });
+
+Route::get('/transactions', [App\Http\Controllers\TransactionController::class, 'index'])->name('transactions.index');
 
 Route::get('/reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
 

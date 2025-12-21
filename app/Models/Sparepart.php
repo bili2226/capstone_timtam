@@ -16,5 +16,11 @@ class Sparepart extends Model
         'location',
         'price',
         'supplier',
+        'qr_image',
     ];
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
 }

@@ -3,7 +3,7 @@
 @section('content')
     <div class="bg-white rounded-lg shadow-sm border border-gray-100 mb-8">
         <!-- Header & Controls -->
-        <div class="p-6 border-b border-gray-100">
+        <div class="p-4 sm:p-6 border-b border-gray-100">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div>
                     <h1 class="text-xl font-bold text-[#0A1F44]">Riwayat Transaksi</h1>
@@ -77,12 +77,12 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse($transactions as $transaction)
                     <tr class="item-row" data-type="{{ $transaction->type }}">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        <td class="px-4 py-4 sm:px-6 whitespace-nowrap text-sm text-gray-600">
                             {{ \Carbon\Carbon::parse($transaction->date)->format('Y-m-d') }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $transaction->sparepart->part_number ?? '-' }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $transaction->sparepart->name ?? '-' }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td class="px-4 py-4 sm:px-6 whitespace-nowrap text-sm text-gray-600">{{ $transaction->sparepart->part_number ?? '-' }}</td>
+                        <td class="px-4 py-4 sm:px-6 whitespace-nowrap text-sm font-medium text-gray-900">{{ $transaction->sparepart->name ?? '-' }}</td>
+                        <td class="px-4 py-4 sm:px-6 whitespace-nowrap">
                             @if($transaction->type === 'Masuk')
                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
                                 <svg class="w-3 h-3 mr-1 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -99,11 +99,11 @@
                             </span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold {{ $transaction->type === 'Masuk' ? 'text-green-600' : 'text-red-600' }}">
+                        <td class="px-4 py-4 sm:px-6 whitespace-nowrap text-sm font-bold {{ $transaction->type === 'Masuk' ? 'text-green-600' : 'text-red-600' }}">
                             {{ $transaction->type === 'Masuk' ? '+' : '-' }}{{ $transaction->quantity }}
                         </td>
-                        <td class="px-6 py-4 whitespace-normal text-sm text-gray-600 max-w-xs">{{ $transaction->notes }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $transaction->user->username ?? 'Unknown' }}</td>
+                        <td class="px-4 py-4 sm:px-6 whitespace-normal text-sm text-gray-600 max-w-xs">{{ $transaction->notes }}</td>
+                        <td class="px-4 py-4 sm:px-6 whitespace-nowrap text-sm text-gray-600">{{ $transaction->user->username ?? 'Unknown' }}</td>
                     </tr>
                     @empty
                     <tr>
@@ -118,7 +118,7 @@
     <!-- Add Transaction Modal -->
     <div id="addTransactionModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto py-10">
         <div class="bg-white rounded-xl w-full max-w-3xl m-auto shadow-2xl relative">
-            <div class="bg-white px-8 py-6 border-b border-gray-100 rounded-t-xl flex justify-between items-center sticky top-0 z-20">
+            <div class="bg-white px-4 py-4 sm:px-8 sm:py-6 border-b border-gray-100 rounded-t-xl flex justify-between items-center sticky top-0 z-20">
                 <h3 class="text-xl font-bold text-gray-800">Tambah Transaksi</h3>
                 <button onclick="document.getElementById('addTransactionModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -127,9 +127,9 @@
                 </button>
             </div>
             
-            <form action="{{ route('transactions.store') }}" method="POST" class="p-8">
+            <form action="{{ route('transactions.store') }}" method="POST" class="p-4 sm:p-8">
                 @csrf
-                <div class="grid grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Top Row: Part Number & Type -->
                      <div class="col-span-1 relative">
                         <label class="block text-gray-700 text-sm font-semibold mb-2">Kode Barang <span class="text-red-500">*</span></label>
@@ -191,7 +191,7 @@
                 <div id="new-item-fields" class="mt-4 border-t pt-4 border-gray-100">
                      <h4 class="text-md font-bold text-gray-800 mb-3 border-l-4 border-blue-600 pl-2">Detail Barang Baru</h4>
                      
-                     <div class="grid grid-cols-2 gap-4">
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="col-span-2 md:col-span-1">
                             <label class="block text-gray-700 text-sm mb-2">Nama Barang <span class="text-red-500">*</span></label>
                             <input type="text" id="item-name" name="name" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500 focus:outline-none bg-gray-50" required>
@@ -255,7 +255,7 @@
                      </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-6 mt-4 pt-4 border-t border-gray-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 pt-4 border-t border-gray-100">
                     <div>
                         <label class="block text-gray-700 text-sm mb-2">Jumlah <span class="text-red-500">*</span></label>
                         <input type="number" name="quantity" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500 focus:outline-none" min="1" required>
@@ -297,7 +297,7 @@
         const existingParts = @json($spareparts);
 
         // --- Custom Dropdown Logic ---
-        const searchInput = document.getElementById('part-search-input');
+        const partSearchInput = document.getElementById('part-search-input');
         const dropdown = document.getElementById('part-results-dropdown');
         const hiddenInput = document.getElementById('item-part_number');
         const newPartOption = document.getElementById('option-new-part');
@@ -310,13 +310,13 @@
 
         // Close dropdown when clicking outside
         document.addEventListener('click', function(e) {
-            if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+            if (!partSearchInput.contains(e.target) && !dropdown.contains(e.target)) {
                 dropdown.classList.add('hidden');
             }
         });
 
         function filterParts() {
-            const filter = searchInput.value.toLowerCase();
+            const filter = partSearchInput.value.toLowerCase();
             const options = document.querySelectorAll('.part-option');
             let hasVisible = false;
 
@@ -333,28 +333,28 @@
             // Show "Create New" option if text is entered
             if (filter.length > 0) {
                 newPartOption.classList.remove('hidden');
-                searchTermDisplay.innerText = '"' + searchInput.value + '"';
+                searchTermDisplay.innerText = '"' + partSearchInput.value + '"';
             } else {
                 newPartOption.classList.add('hidden');
             }
         }
 
         function selectPart(code, name) {
-            searchInput.value = code + ' - ' + name;
+            partSearchInput.value = code + ' - ' + name;
             hiddenInput.value = code;
             dropdown.classList.add('hidden');
             checkPartNumber(); // Trigger logic
         }
 
         function selectNewPart() {
-            const code = searchInput.value; // Use the typed value as code
+            const code = partSearchInput.value; // Use the typed value as code
             hiddenInput.value = code;
             dropdown.classList.add('hidden');
             checkPartNumber();
         }
         
         // Ensure manual typing also updates hidden input (fallback)
-        searchInput.addEventListener('input', function() {
+        partSearchInput.addEventListener('input', function() {
              hiddenInput.value = this.value;
         });
 
@@ -502,14 +502,14 @@
         }
 
         // Search and Filter Logic
-        const searchInput = document.getElementById('searchInput');
+        const tableSearchInput = document.getElementById('searchInput');
         
-        searchInput.addEventListener('input', function() {
+        tableSearchInput.addEventListener('input', function() {
             filterTable();
         });
 
         function filterTable() {
-            const filterValue = searchInput.value.toLowerCase();
+            const filterValue = tableSearchInput.value.toLowerCase();
             const rows = document.querySelectorAll('.item-row');
             let visibleCount = 0;
 

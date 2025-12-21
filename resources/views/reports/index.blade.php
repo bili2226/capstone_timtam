@@ -2,7 +2,7 @@
 
 @section('content')
     <!-- Report Container -->
-    <div id="reportContent" class="bg-white rounded-lg shadow-sm border border-gray-100 mb-8 p-8">
+    <div id="reportContent" class="bg-white rounded-lg shadow-sm border border-gray-100 mb-8 p-4 sm:p-8">
         <!-- Header -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
@@ -64,55 +64,21 @@
         <!-- Category Breakdown -->
         <h2 class="text-[#0A1F44] font-medium text-lg mb-4">Kategori Sparepart</h2>
         <div class="bg-white rounded-lg border border-gray-100 divide-y divide-gray-100">
-            <!-- Item 1 -->
+            @forelse($categories as $category)
             <div class="flex justify-between items-center p-4">
                 <div class="flex items-center text-gray-700">
                      <svg class="w-4 h-4 mr-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <span>Bearing</span>
+                    <span>{{ $category->category }}</span>
                 </div>
-                <span class="bg-[#5DC0DF] text-white text-xs font-bold px-2 py-1 rounded">1 item</span>
+                <span class="bg-[#5DC0DF] text-white text-xs font-bold px-2 py-1 rounded">{{ $category->count }} item</span>
             </div>
-
-             <!-- Item 2 -->
-             <div class="flex justify-between items-center p-4">
-                <div class="flex items-center text-gray-700">
-                     <svg class="w-4 h-4 mr-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span>Transmisi</span>
-                </div>
-                <span class="bg-[#5DC0DF] text-white text-xs font-bold px-2 py-1 rounded">4 item</span>
+            @empty
+            <div class="p-4 text-center text-gray-500">
+                Belum ada data kategori.
             </div>
-
-             <!-- Item 3 -->
-             <div class="flex justify-between items-center p-4">
-                <div class="flex items-center text-gray-700">
-                     <svg class="w-4 h-4 mr-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span>Seal</span>
-                </div>
-                <span class="bg-[#5DC0DF] text-white text-xs font-bold px-2 py-1 rounded">1 item</span>
-            </div>
-
-             <!-- Item 4 -->
-             <div class="flex justify-between items-center p-4">
-                <div class="flex items-center text-gray-700">
-                     <svg class="w-4 h-4 mr-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span>Motor</span>
-                </div>
-                <span class="bg-[#5DC0DF] text-white text-xs font-bold px-2 py-1 rounded">1 item</span>
-            </div>
-            
-             <!-- Item 5 (Added to match logic of spareparts index even if not in screenshot, good for completeness, or stick to screenshot?) -->
-              <!-- Screenshot shows Bearing, Transmisi, Seal, Motor. Missing 'Filter' from spareparts which had 1 item (Filter Oli Hydraulic). -->
-              <!-- I will assume the screenshot is just illustrative and add Filter for consistency if I want logic match, or just replicate screenshot strictly. -->
-              <!-- Replicating screenshot strictly as per instructions usually safer. But adding Filter makes sense for "Complete Summary". -->
-              <!-- Let's just stick to what is visible + logic. visible is 4 categories. -->
+            @endforelse
         </div>
     </div>
 
