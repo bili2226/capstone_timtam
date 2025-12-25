@@ -10,7 +10,7 @@
                 <p class="text-sm text-gray-500 mt-1">Ringkasan lengkap data inventaris sparepart</p>
             </div>
             <!-- Export Button -->
-            <button onclick="exportToWord()" class="inline-flex items-center px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-md shadow-sm transition-colors">
+            <button onclick="submitExport()" class="inline-flex items-center px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-md shadow-sm transition-colors">
                  <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
@@ -21,25 +21,25 @@
         <!-- Inventory Summary Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <!-- Total Item Sparepart -->
-            <div class="bg-[#5DC0DF] rounded-lg p-6 text-white shadow-md relative overflow-hidden h-32 flex flex-col justify-center">
+            <div class="bg-blue-600 rounded-lg p-6 shadow-md relative overflow-hidden h-32 flex flex-col justify-center text-white">
                  <div class="relative z-10">
-                    <div class="text-sm opacity-90 font-medium mb-1">Total Item Sparepart</div>
+                    <div class="text-sm text-blue-100 font-medium mb-1">Total Item Sparepart</div>
                     <div class="text-3xl font-bold">{{ $totalSpareparts }}</div>
                 </div>
             </div>
 
             <!-- Total Stok -->
-            <div class="bg-[#5DC0DF] rounded-lg p-6 text-white shadow-md relative overflow-hidden h-32 flex flex-col justify-center">
+            <div class="bg-emerald-500 rounded-lg p-6 shadow-md relative overflow-hidden h-32 flex flex-col justify-center text-white">
                  <div class="relative z-10">
-                    <div class="text-sm opacity-90 font-medium mb-1">Total Stok</div>
+                    <div class="text-sm text-emerald-100 font-medium mb-1">Total Stok</div>
                     <div class="text-3xl font-bold">{{ $totalStock }}</div>
                 </div>
             </div>
 
             <!-- Nilai Inventaris -->
-            <div class="bg-[#5DC0DF] rounded-lg p-6 text-white shadow-md relative overflow-hidden h-32 flex flex-col justify-center">
+            <div class="bg-violet-600 rounded-lg p-6 shadow-md relative overflow-hidden h-32 flex flex-col justify-center text-white">
                  <div class="relative z-10">
-                    <div class="text-sm opacity-90 font-medium mb-1">Nilai Inventaris</div>
+                    <div class="text-sm text-violet-100 font-medium mb-1">Nilai Inventaris</div>
                     <div class="text-3xl font-bold">Rp {{ number_format($totalValue, 0, ',', '.') }}</div>
                 </div>
             </div>
@@ -72,7 +72,7 @@
                     </svg>
                     <span>{{ $category->category }}</span>
                 </div>
-                <span class="bg-[#5DC0DF] text-white text-xs font-bold px-2 py-1 rounded">{{ $category->count }} item</span>
+                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">{{ $category->count }} item</span>
             </div>
             @empty
             <div class="p-4 text-center text-gray-500">
@@ -82,26 +82,92 @@
         </div>
     </div>
 
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Category Chart -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+            <h3 class="text-lg font-bold text-[#0A1F44] mb-4">Distribusi Kategori</h3>
+            <div class="relative h-64">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Export Form -->
+    <form id="exportForm" action="{{ route('reports.export.word') }}" method="POST" class="hidden">
+        @csrf
+        <input type="hidden" name="chart_image" id="chartInput">
+    </form>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     <script>
-        function exportToWord() {
-            var header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' "+
-                 "xmlns:w='urn:schemas-microsoft-com:office:word' "+
-                 "xmlns='http://www.w3.org/TR/REC-html40'>"+
-                 "<head><meta charset='utf-8'><title>Export HTML to Word Document with JavaScript</title></head><body>";
+        document.addEventListener('DOMContentLoaded', function() {
+            // Register the plugin
+            Chart.register(ChartDataLabels);
+
+            // Data from Controller
+            const categories = @json($categories);
+            const labels = categories.map(c => c.category);
+            const data = categories.map(c => c.count);
             
-            var footer = "</body></html>";
+            // Calculate total for percentage
+            const total = data.reduce((a, b) => a + b, 0);
+
+            // Render Chart
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            window.myCategoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#4F46E5', '#10B981', '#F59E0B', '#EF4444', 
+                            '#8B5CF6', '#EC4899', '#6366F1', '#14B8A6'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        datalabels: {
+                            color: '#fff',
+                            font: {
+                                weight: 'bold',
+                                size: 12
+                            },
+                            formatter: (value, ctx) => {
+                                let percentage = (value * 100 / total).toFixed(1) + "%";
+                                return percentage;
+                            }
+                        }
+                    },
+                    animation: {
+                        onComplete: function() {
+                           // Animation complete
+                        }
+                    }
+                }
+            });
+        });
+
+        function submitExport() {
+            const chart = window.myCategoryChart;
+            const form = document.getElementById('exportForm');
+            const input = document.getElementById('chartInput');
             
-            // Clone the content to modify styling for Word if necessary
-            var sourceHTML = header + document.getElementById("reportContent").innerHTML + footer;
+            // Get Base64 Image
+            const image = chart.toBase64Image();
+            input.value = image;
             
-            var source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
-            
-            var fileDownload = document.createElement("a");
-            document.body.appendChild(fileDownload);
-            fileDownload.href = source;
-            fileDownload.download = 'laporan_inventaris.doc';
-            fileDownload.click();
-            document.body.removeChild(fileDownload);
+            form.submit();
         }
     </script>
 @endsection

@@ -92,6 +92,27 @@ class TransactionController extends Controller
             'notes' => $request->notes,
         ]);
 
-        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil dicatat' . ($sparepart->wasRecentlyCreated ? ' dan Sparepart baru dibuat.' : '.'));
+        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil ditambahkan');
+    }
+    public function destroy(Transaction $transaction)
+    {
+        // Optional: Revert stock changes if needed? 
+        // For now, we simply delete the record as per request "hapus".
+        // Implementing stock reversion is safer for integrity:
+        
+        $sparepart = $transaction->sparepart;
+        
+        // Revert the stock change
+        if ($sparepart) {
+            if ($transaction->type === 'Masuk') {
+                $sparepart->decrement('stock', $transaction->quantity);
+            } else {
+                $sparepart->increment('stock', $transaction->quantity);
+            }
+        }
+
+        $transaction->delete();
+
+        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil dihapus dan stok telah dikembalikan.');
     }
 }

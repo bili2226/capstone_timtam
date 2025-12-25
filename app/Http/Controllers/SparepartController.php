@@ -109,6 +109,13 @@ class SparepartController extends Controller
      */
     public function destroy(Sparepart $sparepart)
     {
-        // Placeholder for future delete functionality
+        // Delete image if exists
+        if ($sparepart->qr_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($sparepart->qr_image)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($sparepart->qr_image);
+        }
+
+        $sparepart->delete();
+
+        return redirect()->route('spareparts.index')->with('success', 'Sparepart berhasil dihapus.');
     }
 }

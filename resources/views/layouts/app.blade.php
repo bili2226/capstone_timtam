@@ -27,7 +27,7 @@
                     </svg>
                 </button>
                 <div class="mb-4">
-                    <img src="{{ asset('images/logo.png') }}" alt="Sinergi Logo" class="w-56 h-auto">
+                    <img src="{{ asset('images/logo2.png') }}" alt="Sinergi Logo" class="w-59 h-auto">
                 </div>
                 <div class="text-center">
                     <p class="text-xs text-cyan-400 font-medium tracking-wide">SISTEM INVENTARIS</p>

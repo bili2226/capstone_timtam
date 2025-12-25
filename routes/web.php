@@ -10,11 +10,13 @@ Route::get('/spareparts/{sparepart}', [App\Http\Controllers\SparepartController:
 Route::middleware(['auth'])->group(function () {
     Route::resource('spareparts', App\Http\Controllers\SparepartController::class)->except(['index', 'show']);
     Route::post('/transactions', [App\Http\Controllers\TransactionController::class, 'store'])->name('transactions.store');
+    Route::delete('/transactions/{transaction}', [App\Http\Controllers\TransactionController::class, 'destroy'])->name('transactions.destroy');
 });
 
 Route::get('/transactions', [App\Http\Controllers\TransactionController::class, 'index'])->name('transactions.index');
 
 Route::get('/reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
+Route::post('/reports/export/word', [App\Http\Controllers\ReportController::class, 'exportWord'])->name('reports.export.word');
 
 Route::get('/login', function () {
     return redirect('/')->withErrors(['username' => 'Silakan login terlebih dahulu.']);
