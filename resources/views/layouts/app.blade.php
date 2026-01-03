@@ -27,7 +27,7 @@
                     </svg>
                 </button>
                 <div class="mb-4">
-                    <img src="{{ asset('images/logo2.png') }}" alt="Sinergi Logo" class="w-59 h-auto">
+                    <img src="{{ asset('images/logo3.png') }}" alt="Sinergi Logo" class="w-63 h-auto">
                 </div>
                 <div class="text-center">
                     <p class="text-xs text-cyan-400 font-medium tracking-wide">SISTEM INVENTARIS</p>
@@ -64,14 +64,14 @@
                     Laporan
                 </a>
                 
-                @auth
+                @if(Auth::user()->username === 'admin' || Auth::user()->role === 'admin')
                 <a href="{{ route('users.index') }}" class="flex items-center px-4 py-3 text-sm font-medium rounded-lg group transition-colors {{ request()->routeIs('users.index') ? 'bg-[#1e40af] text-white' : 'text-gray-300 hover:bg-[#1e3a8a] hover:text-white' }}">
                     <svg class="mr-3 h-5 w-5 {{ request()->routeIs('users.index') ? 'text-cyan-300' : 'text-gray-400 group-hover:text-white' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
                     Pengguna
                 </a>
-                @endauth
+                @endif
             </nav>
 
             <!-- Footer -->
@@ -103,9 +103,11 @@
                 </button>
                 @else
                 <div class="flex items-center space-x-4">
-                    <div class="flex flex-col text-right mr-2 hidden sm:block">
+                    <div class="flex flex-col items-center text-center mr-3 hidden sm:flex">
                         <span class="text-sm font-semibold">{{ Auth::user()->name }}</span>
-                        <span class="text-xs text-blue-200 uppercase tracking-wider">{{ Auth::user()->username === 'admin' ? 'Administrator' : 'Admin' }}</span>
+                        <span class="text-xs text-blue-200 uppercase tracking-wider">
+                            {{ (Auth::user()->role === 'admin' || Auth::user()->username === 'admin') ? 'Administrator' : (Auth::user()->job_title ?? 'Guest') }}
+                        </span>
                     </div>
                      <form action="{{ route('logout') }}" method="POST">
                         @csrf
@@ -122,19 +124,34 @@
 
             <!-- Scrollable Content -->
             <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+                <!-- Global Success Message -->
+                @if (session('success'))
+                <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert" x-data="{ show: true }" x-show="show">
+                    <strong class="font-bold">Berhasil!</strong>
+                    <span class="block sm:inline">{{ session('success') }}</span>
+                    <span class="absolute top-0 bottom-0 right-0 px-4 py-3" @click="show = false">
+                        <svg class="fill-current h-6 w-6 text-green-500" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><title>Close</title><path d="M14.348 14.849a1.2 1.2 0 0 1-1.697 0L10 11.819l-2.651 3.029a1.2 1.2 0 1 1-1.697-1.697l2.758-3.15-2.759-3.152a1.2 1.2 0 1 1 1.697-1.697L10 8.183l2.651-3.031a1.2 1.2 0 1 1 1.697 1.697l-2.758 3.152 2.758 3.15a1.2 1.2 0 0 1 0 1.698z"/></svg>
+                    </span>
+                </div>
+                @endif
+                
+                <!-- Global Error Message -->
+                @if (session('error'))
+                <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert" x-data="{ show: true }" x-show="show">
+                    <strong class="font-bold">Error!</strong>
+                    <span class="block sm:inline">{{ session('error') }}</span>
+                     <span class="absolute top-0 bottom-0 right-0 px-4 py-3" @click="show = false">
+                        <svg class="fill-current h-6 w-6 text-red-500" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><title>Close</title><path d="M14.348 14.849a1.2 1.2 0 0 1-1.697 0L10 11.819l-2.651 3.029a1.2 1.2 0 1 1-1.697-1.697l2.758-3.15-2.759-3.152a1.2 1.2 0 1 1 1.697-1.697L10 8.183l2.651-3.031a1.2 1.2 0 1 1 1.697 1.697l-2.758 3.152 2.758 3.15a1.2 1.2 0 0 1 0 1.698z"/></svg>
+                    </span>
+                </div>
+                @endif
+
                 @yield('content')
             </div>
         </main>
     </div>
     
-    <!-- Help Button -->
-    <div class="fixed bottom-6 right-6">
-        <button class="bg-black hover:bg-gray-800 text-white rounded-full p-3 shadow-lg transition-colors">
-            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-        </button>
-    </div>
+
     <!-- Login Modal -->
     <div id="loginModal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <!-- Overlay -->

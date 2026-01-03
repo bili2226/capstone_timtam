@@ -11,7 +11,7 @@
                 </div>
                 <!-- Check Auth & Role -->
                 @auth
-                    @if(auth()->user()->role === 'admin')
+                    @if(auth()->user()->role === 'admin' || auth()->user()->username === 'admin')
                     <button onclick="document.getElementById('addTransactionModal').classList.remove('hidden')" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors shadow-sm">
                         <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -73,7 +73,7 @@
                         <th scope="col" class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Keterangan</th>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Operator</th>
                         @auth
-                            @if(auth()->user()->role === 'admin')
+                            @if(auth()->user()->role === 'admin' || auth()->user()->username === 'admin')
                             <th scope="col" class="px-6 py-3 text-right text-xs font-bold uppercase tracking-wider">Aksi</th>
                             @endif
                         @endauth
@@ -110,7 +110,7 @@
                         <td class="px-4 py-4 sm:px-6 whitespace-normal text-sm text-gray-600 max-w-xs">{{ $transaction->notes }}</td>
                         <td class="px-4 py-4 sm:px-6 whitespace-nowrap text-sm text-gray-600">{{ $transaction->user->username ?? 'Unknown' }}</td>
                         @auth
-                            @if(auth()->user()->role === 'admin')
+                            @if(auth()->user()->role === 'admin' || auth()->user()->username === 'admin')
                             <td class="px-4 py-4 sm:px-6 whitespace-nowrap text-right text-sm font-medium">
                                 <form action="{{ route('transactions.destroy', $transaction->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi ini? Stok akan dikembalikan.');">
                                     @csrf

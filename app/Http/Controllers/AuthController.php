@@ -7,6 +7,50 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    public function showWelcome()
+    {
+        return view('welcome');
+    }
+
+    public function showAdminLogin()
+    {
+        return view('auth.login', ['targetRole' => 'admin']);
+    }
+
+    public function showGuestLogin()
+    {
+        return view('auth.login', ['targetRole' => 'guest']);
+    }
+
+    public function showRegisterForm()
+    {
+        return view('auth.register');
+    }
+
+    public function register(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'username' => 'required|unique:users,username',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required',
+            'job_title' => 'nullable|string'
+        ]);
+
+        $user = \App\Models\User::create([
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'password' => \Illuminate\Support\Facades\Hash::make($request->password),
+            'role' => 'user', // Default sebagai Guest/User biasa
+            'job_title' => $request->job_title
+        ]);
+
+        // Auth::login($user); // Remove auto-login
+
+        return redirect()->route('login.guest')->with('login_success', 'Registrasi berhasil! Silakan login dengan akun Anda.');
+    }
+
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -14,19 +58,35 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
+        $loginType = $request->input('login_type'); // 'admin' or 'guest'
 
-            // Flash success message for the welcome popup
-            // Logic: "Selamat datang Username" or "Selamat Datang Admin" (if username is admin)
+        if (Auth::attempt($credentials)) {
             $user = Auth::user();
+
+            // Check consistency provided role vs actual user role
+            // If logging in as admin, user must have 'admin' username (or role)
+            // If logging in as guest, user must have 'user' role
+            
+            if ($loginType === 'admin') {
+                if ($user->username !== 'admin' && $user->role !== 'admin') {
+                    Auth::logout();
+                    return back()->withErrors(['username' => 'Akun Anda bukan Admin. Silakan login sebagai Guest.']);
+                }
+            } else if ($loginType === 'guest') {
+                if ($user->username === 'admin' || $user->role === 'admin') {
+                    Auth::logout();
+                    return back()->withErrors(['username' => 'Akun Admin harus login melalui tab Admin.']);
+                }
+            }
+
+            $request->session()->regenerate();
             $message = 'Selamat datang ' . ($user->username === 'admin' ? 'Admin' : $user->name);
             
             return redirect()->intended(route('dashboard'))->with('login_success', $message);
         }
 
         return back()->withErrors([
-            'username' => 'The provided credentials do not match our records.',
+            'username' => 'Username atau password salah.',
         ])->onlyInput('username');
     }
 
@@ -37,6 +97,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/'); // Redirect back to login page
     }
 }

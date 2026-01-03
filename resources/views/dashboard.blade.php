@@ -146,7 +146,7 @@
                 </div>
                  <div class="flex justify-between items-center py-2 border-b border-gray-50">
                     <span class="text-gray-500 text-sm">Role:</span>
-                    <span class="font-medium text-[#2D5B9E] uppercase">{{ Auth::check() ? 'ADMIN' : 'GUEST' }}</span>
+                    <span class="font-medium text-[#2D5B9E] uppercase">{{ (Auth::user()->role === 'admin' || Auth::user()->username === 'admin') ? 'Administrator' : (Auth::user()->job_title ?? 'Guest') }}</span>
                 </div>
                  <div class="flex justify-between items-center py-2 border-b border-gray-50">
                     <span class="text-gray-500 text-sm">Total Supplier:</span>
